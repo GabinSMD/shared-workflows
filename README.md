@@ -2,6 +2,8 @@
 
 Reusable GitHub Actions workflows shared by all my projects. A rule changes here once and applies everywhere.
 
+Agent rules (`AGENTS.md`), the cloud session setup script and shared skills live in [GabinSMD/harness](https://github.com/GabinSMD/harness). `cloud/setup.sh` here only forwards to it, so existing environments keep working.
+
 ## PR conventions
 
 Checks every pull request:
