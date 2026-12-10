@@ -1,0 +1,26 @@
+name: Strip platform footer (caller)
+
+# This repo hosts the reusable strip-platform-footer.yml, so its own caller
+# needs another name. It calls the reusable workflow by local path: a PR that
+# changes the reusable workflow runs that changed version on itself, before
+# it reaches main and the other repos' callers (`@main`).
+
+on:
+  pull_request:
+    types: [opened, edited]
+  issues:
+    types: [opened, edited]
+
+permissions: {}
+
+concurrency:
+  # PRs and issues share one number space.
+  group: strip-platform-footer-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  strip:
+    permissions:
+      pull-requests: write
+      issues: write
+    uses: ./.github/workflows/strip-platform-footer.yml
