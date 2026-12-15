@@ -67,7 +67,7 @@ jobs:
     uses: GabinSMD/shared-workflows/.github/workflows/strip-platform-footer.yml@main
 ```
 
-The reusable job declares no permission: it inherits exactly what the caller's job grants. Grant `pull-requests: write` for PRs, `issues: write` for issues; a PR-only caller keeps working unchanged. Keep `permissions: {}` at the top of the caller, or the job gets the repository's default token permissions. Any other event skips the job.
+The reusable job declares no permission: it inherits exactly what the caller's job grants. Grant `pull-requests: write` for PRs, `issues: write` for issues; a PR-only caller keeps working unchanged. Keep `permissions: {}` at the top of the caller, or the job gets the repository's default token permissions. Any other event skips the job, and so does a PR from a fork: GitHub gives it a read-only token, so the edit would fail.
 
 Do not add it as a required check: it is skipped on PRs without the footer.
 
