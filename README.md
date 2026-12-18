@@ -4,6 +4,40 @@ Reusable GitHub Actions workflows shared by all my projects. A rule changes here
 
 Agent rules (`AGENTS.md`), the cloud session setup script and shared skills live in [GabinSMD/harness](https://github.com/GabinSMD/harness). `cloud/setup.sh` here only forwards to it, so existing environments keep working.
 
+## Versions
+
+Releases are tagged `vX.Y.Z` (semantic versioning): a major version changes what callers must write (inputs, permissions, check names), a minor adds an option, a patch fixes behaviour. Tags never move.
+
+Callers pin the full commit SHA of a tag, with the tag in a comment, as in the examples below:
+
+```yaml
+uses: GabinSMD/shared-workflows/.github/workflows/pr-conventions.yml@<sha of the tag> # vX.Y.Z
+```
+
+The SHA keeps a caller on reviewed code; the comment lets Dependabot propose the next tag and rewrite both. Turn it on in each caller repo with `.github/dependabot.yml`:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
+Get the commit SHA of a tag (the last line is the commit: an annotated tag adds a `^{}` line, since its own line names the tag object, not the commit):
+
+```bash
+git ls-remote https://github.com/GabinSMD/shared-workflows refs/tags/vX.Y.Z 'refs/tags/vX.Y.Z^{}' | tail -n 1 | cut -f 1
+```
+
+**Release** (maintainer): once the change is merged, tag the merge commit on `main` with the next version, as a lightweight tag like `v1.0.0`, and push the tag. Do not move or delete a published tag: a caller may pin its SHA.
+
+```bash
+git tag vX.Y.Z <merge commit sha>
+git push origin vX.Y.Z
+```
+
 ## PR conventions
 
 Checks every pull request:
@@ -32,7 +66,7 @@ concurrency:
 
 jobs:
   conventions:
-    uses: GabinSMD/shared-workflows/.github/workflows/pr-conventions.yml@main
+    uses: GabinSMD/shared-workflows/.github/workflows/pr-conventions.yml@2e728ab20fac2827fd5a322d2e7930e3de876fd5 # v1.0.0
     # with:
     #   extra-prefixes: "schemas|fiches"   # repo-specific branch prefixes
 ```
@@ -64,7 +98,7 @@ jobs:
     permissions:
       pull-requests: write
       issues: write          # only with the `issues` trigger
-    uses: GabinSMD/shared-workflows/.github/workflows/strip-platform-footer.yml@main
+    uses: GabinSMD/shared-workflows/.github/workflows/strip-platform-footer.yml@2e728ab20fac2827fd5a322d2e7930e3de876fd5 # v1.0.0
 ```
 
 The reusable job declares no permission: it inherits exactly what the caller's job grants. Grant `pull-requests: write` for PRs, `issues: write` for issues; a PR-only caller keeps working unchanged. Keep `permissions: {}` at the top of the caller, or the job gets the repository's default token permissions. Any other event skips the job, and so does a PR from a fork: GitHub gives it a read-only token, so the edit would fail.
@@ -117,7 +151,7 @@ jobs:
       statuses: read
       actions: write
       pages: write
-    uses: GabinSMD/shared-workflows/.github/workflows/auto-merge.yml@main
+    uses: GabinSMD/shared-workflows/.github/workflows/auto-merge.yml@2e728ab20fac2827fd5a322d2e7930e3de876fd5 # v1.0.0
     with:
       enabled: ${{ vars.AUTO_MERGE == 'on' }}
       sensitive-paths: |

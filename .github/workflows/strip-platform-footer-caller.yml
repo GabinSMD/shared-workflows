@@ -3,7 +3,7 @@ name: Strip platform footer (caller)
 # This repo hosts the reusable strip-platform-footer.yml, so its own caller
 # needs another name. It calls the reusable workflow by local path: a PR that
 # changes the reusable workflow runs that changed version on itself, before
-# it reaches main and the other repos' callers (`@main`).
+# it reaches main and the other repos' callers (pinned to a release tag SHA).
 
 on:
   pull_request:
