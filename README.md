@@ -25,12 +25,16 @@ updates:
       interval: weekly
 ```
 
-Get the SHA of a tag with `git ls-remote https://github.com/GabinSMD/shared-workflows refs/tags/vX.Y.Z`.
-
-**Release** (maintainer): once the change is merged, tag the merge commit on `main` with the next version and push the tag. Do not move or delete a published tag: a caller may pin its SHA.
+Get the commit SHA of a tag (the last line is the commit: an annotated tag adds a `^{}` line, since its own line names the tag object, not the commit):
 
 ```bash
-git tag -a vX.Y.Z -m "vX.Y.Z" <merge commit sha>
+git ls-remote https://github.com/GabinSMD/shared-workflows refs/tags/vX.Y.Z 'refs/tags/vX.Y.Z^{}' | tail -n 1 | cut -f 1
+```
+
+**Release** (maintainer): once the change is merged, tag the merge commit on `main` with the next version, as a lightweight tag like `v1.0.0`, and push the tag. Do not move or delete a published tag: a caller may pin its SHA.
+
+```bash
+git tag vX.Y.Z <merge commit sha>
 git push origin vX.Y.Z
 ```
 
