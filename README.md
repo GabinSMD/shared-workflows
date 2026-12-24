@@ -105,6 +105,8 @@ The reusable job declares no permission: it inherits exactly what the caller's j
 
 Do not add it as a required check: it is skipped on PRs without the footer.
 
+This repository uses it on its own PRs and issues, through `.github/workflows/strip-platform-footer-caller.yml`: the usual file name is taken by the reusable workflow. That caller uses the local path (`./.github/workflows/strip-platform-footer.yml`), so a PR that changes the workflow runs its own version. Other repositories pin a release tag, as above.
+
 ## Auto-merge
 
 Squash-merges an agent's pull request **without a human**, one per run, only when it is provably safe:
