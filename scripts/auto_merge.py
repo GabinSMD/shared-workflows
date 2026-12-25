@@ -10,7 +10,9 @@ A PR is merged only if ALL of these hold:
   2. it touches NO sensitive path (money, auth, personal data, migrations,
      CI and deployment, dependencies: listed per repo by the caller);
   3. the latest "Revue de code :" comment is OK and newer than the last
-     commit; if it touches a UI path, the latest "QA :" comment too.
+     push; if it touches a UI path, the latest "QA :" comment too.
+     The push time is GitHub's own record: a commit's date is set by its
+     author, so an older commit pushed after the review would pass as reviewed.
      Verdicts count only from trusted authors (public repos accept comments
      from anyone);
   4. every check run and commit status on the head commit is finished and
@@ -27,6 +29,7 @@ import json
 import os
 import subprocess
 import sys
+import urllib.parse
 
 GREEN = {"success", "neutral", "skipped"}
 REVIEW_PREFIX = "revue de code"
@@ -57,7 +60,7 @@ def matches(path, globs):
 
 def verdict(comments, prefix, trusted, since):
     """Latest verdict of one kind ('revue de code' or 'qa') from a trusted author.
-    Returns 'ok', 'changes', 'stale' (OK but older than the last commit) or None."""
+    Returns 'ok', 'changes', 'stale' (OK but not newer than the last push) or None."""
     latest = None
     for c in comments:
         body = (c.get("body") or "").lstrip().lower()
@@ -88,7 +91,16 @@ def checks_state(check_runs, statuses, own_names):
     return "green"
 
 
-def decide(pr, files, comments, last_commit_at, checks, cfg):
+def pushed_at(activity, sha):
+    """When GitHub received the head commit, from the branch's activity (newest
+    first). None if the newest entry is not about that commit: nothing proves
+    the review came after it."""
+    if not activity or activity[0].get("after") != sha:
+        return None
+    return activity[0].get("timestamp")
+
+
+def decide(pr, files, comments, last_push_at, checks, cfg):
     """Return (merge: bool, reason: str). Pure: everything comes in as data."""
     if pr.get("draft"):
         return False, "draft"
@@ -105,11 +117,13 @@ def decide(pr, files, comments, last_commit_at, checks, cfg):
         g = matches(f, cfg["sensitive"])
         if g:
             return False, f"sensitive path {f} ({g})"
-    review = verdict(comments, REVIEW_PREFIX, cfg["trusted"], last_commit_at)
+    if not last_push_at:
+        return False, "push time unknown"
+    review = verdict(comments, REVIEW_PREFIX, cfg["trusted"], last_push_at)
     if review != "ok":
         return False, f"code review: {review or 'missing'}"
     if any(matches(f, cfg["ui"]) for f in files):
-        qa = verdict(comments, QA_PREFIX, cfg["trusted"], last_commit_at)
+        qa = verdict(comments, QA_PREFIX, cfg["trusted"], last_push_at)
         if qa != "ok":
             return False, f"QA (UI change): {qa or 'missing'}"
     if checks != "green":
@@ -145,9 +159,9 @@ def load(repo, number):
             files.append(f["previous_filename"])
     comments = [{"author": c["user"]["login"], "body": c["body"], "created_at": c["created_at"]}
                 for c in gh(f"repos/{repo}/issues/{number}/comments?per_page=100", paginate=True)]
-    commits = gh(f"repos/{repo}/pulls/{number}/commits?per_page=100", paginate=True)
-    last = max(c["commit"]["committer"]["date"] for c in commits) if commits else ""
     sha = pr["head"]["sha"]
+    ref = urllib.parse.quote(f"refs/heads/{pr['head']['ref']}", safe="")
+    last = pushed_at(gh(f"repos/{repo}/activity?ref={ref}&per_page=1"), sha)
     runs = gh(f"repos/{repo}/commits/{sha}/check-runs?per_page=100").get("check_runs", [])
     statuses = gh(f"repos/{repo}/commits/{sha}/status").get("statuses", [])
     info = {"number": number, "title": pr["title"], "draft": pr["draft"], "base": pr["base"]["ref"],
