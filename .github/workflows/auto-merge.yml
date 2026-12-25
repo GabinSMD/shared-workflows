@@ -2,7 +2,7 @@ name: Auto-merge
 
 # Squash-merges ONE agent pull request per run when it is provably safe:
 # green CI, "Revue de code : OK" (and "QA : OK" for UI changes) newer than the
-# last commit, and no sensitive file. Rules and tests: scripts/auto_merge.py.
+# last push, and no sensitive file. Rules and tests: scripts/auto_merge.py.
 # Reusable workflow: see README.md for the caller to add to each repo.
 #
 # Safety: runs only from the caller's DEFAULT branch (schedule, issue_comment,

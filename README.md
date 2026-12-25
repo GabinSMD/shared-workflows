@@ -112,7 +112,7 @@ This repository uses it on its own PRs and issues, through `.github/workflows/st
 Squash-merges an agent's pull request **without a human**, one per run, only when it is provably safe:
 
 1. **CI green**: every check run and status on the head commit finished and passed (at least one).
-2. **Code review OK**: the latest comment starting with `Revue de code :` says `OK` and is newer than the last commit. A PR touching a **UI path** also needs a `QA : OK` comment newer than the last commit.
+2. **Code review OK**: the latest comment starting with `Revue de code :` says `OK` and is newer than the last push. A PR touching a **UI path** also needs a `QA : OK` comment newer than the last push. The push time comes from GitHub, not from the commit date, which its author can set; if GitHub does not give it, the PR waits.
 3. **No sensitive file**. Always sensitive, in every repo: `.github/`, migrations and `*.sql`, Dockerfiles and compose files, `package.json` and lockfiles, `.env*`, secrets, `LICENSE`, `CODEOWNERS`. Each repo adds its own (money, auth, personal data, deployment).
 4. Not a draft, targets the default branch, branch in the repo itself (no forks), no `manual` / `manuel` / `no-auto-merge` label, mergeable.
 
